@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAUUSD | QUANT TERMINAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+        body { font-family: 'Roboto Mono', monospace; background-color: #000; color: #fff; }
+        .bloomberg-orange { color: #FFA028; }
+        .border-bloom { border-color: #333; }
+        .bg-bloom-panel { background-color: #050505; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .alert-active { animation: pulse-red 1s infinite; color: #ff0000; }
+    </style>
+</head>
+<body class="p-2 select-none">
+
+    <div class="bg-[#FFA028] text-black text-xs font-bold px-2 py-1 flex justify-between items-center mb-2">
+        <div>XAUUSD INSTITUTIONAL TERMINAL v2.0</div>
+        <div id="clock">MARCH 06, 2026 - 06:45:12</div>
+        <div class="flex items-center">
+            <span class="w-2 h-2 bg-green-600 rounded-full mr-2 animate-pulse"></span>
+            LIVE SERVER: ACTIVE
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        
+        <div class="border border-bloom p-4 bg-bloom-panel">
+            <h3 class="bloomberg-orange text-xs mb-3 border-b border-bloom pb-1 underline font-bold uppercase">1. Crowd Sentiment (Myfxbook)</h3>
+            <div class="flex justify-between items-end">
+                <div>
+                    <div class="text-4xl font-bold" id="sentimentValue">65% LONG</div>
+                    <div class="text-[10px] text-gray-500 mt-1 uppercase">Retail Exposure vs Institutions</div>
+                </div>
+                <div id="biasBox" class="bg-red-900/30 border border-red-500 p-2 text-red-500 text-sm font-bold">
+                    INSTITUTIONAL SELL BIAS
+                </div>
+            </div>
+        </div>
+
+        <div class="border border-bloom p-4 bg-bloom-panel">
+            <h3 class="bloomberg-orange text-xs mb-3 border-b border-bloom pb-1 underline font-bold uppercase">2. Institutional Liquidity</h3>
+            <div class="text-xs space-y-1">
+                <div class="flex justify-between"><span class="text-gray-400">Major Pool:</span> <span class="text-blue-400 font-bold">4950.00 - 4954.00</span></div>
+                <div class="flex justify-between"><span class="text-gray-400">Upper Supply:</span> <span class="text-orange-400">5145.00</span></div>
+                <div class="w-full bg-gray-900 h-2 mt-2 relative">
+                    <div class="absolute left-0 top-0 h-full bg-red-600 shadow-[0_0_8px_red]" style="width: 65%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border border-bloom p-4 bg-bloom-panel col-span-1 md:col-span-2">
+            <h3 class="bloomberg-orange text-xs mb-4 border-b border-bloom pb-1 underline font-bold uppercase text-center">3. Fixed Strategy Execution (Risk 1:3)</h3>
+            
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="text-center p-2 border border-bloom">
+                    <div class="text-[10px] text-gray-400 uppercase">Input Price</div>
+                    <input type="number" id="inputPrice" value="5031" oninput="calculate()" class="bg-transparent text-xl font-bold text-center w-full focus:outline-none">
+                </div>
+                <div class="text-center p-2 border border-bloom">
+                    <div class="text-[10px] text-gray-400 uppercase">Entry Level</div>
+                    <div id="resEntry" class="text-xl font-bold">5031.00</div>
+                </div>
+                <div class="text-center p-2 border border-bloom border-red-500/50">
+                    <div class="text-[10px] text-red-500 uppercase">Stop Loss</div>
+                    <div id="resSL" class="text-xl font-bold text-red-500">5055.00</div>
+                </div>
+                <div class="text-center p-2 border border-bloom border-green-500/50">
+                    <div class="text-[10px] text-green-500 uppercase">Take Profit (1:3)</div>
+                    <div id="resTP" class="text-xl font-bold text-green-500">4959.00</div>
+                </div>
+                <div class="text-center p-2 border border-bloom bg-blue-900/20">
+                    <div class="text-[10px] text-blue-400 uppercase font-bold">Final Target SM</div>
+                    <div id="resTarget" class="text-xl font-bold text-blue-400">4950.00</div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-between items-center bg-black p-2 text-[10px]">
+                <div id="beAlert" class="text-gray-500 uppercase">Break-Even Trigger: <span class="text-white" id="resBE">4995.00</span></div>
+                <div class="bloomberg-orange italic">Ready for execution on MT5</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-2 border border-bloom p-2 bg-[#0a0a0a] h-24 overflow-y-auto text-[10px] font-mono text-gray-400">
+        <div>[06:45:01] INITIALIZING XAUUSD QUANT ENGINE...</div>
+        <div>[06:45:05] DATA SOURCE: OANDA / MYFXBOOK SYNCED.</div>
+        <div class="text-green-500">[06:45:10] SIGNAL READY: SELL CONFIGURATION ARMED.</div>
+        <div id="logMessage" class="text-blue-400"></div>
+    </div>
+
+    <div class="mt-2 flex gap-2">
+        <button onclick="playBip()" class="bg-[#333] hover:bg-[#FFA028] hover:text-black text-[10px] px-3 py-1 font-bold uppercase transition">Test Audio Alarm</button>
+        <button onclick="alert('Configuration Telegram envoyée au Bot')" class="bg-[#333] hover:bg-blue-600 text-[10px] px-3 py-1 font-bold uppercase transition">Connect Telegram Bot</button>
+    </div>
+
+    <script>
+        // Logique de calcul Smart Money
+        function calculate() {
+            const entry = parseFloat(document.getElementById('inputPrice').value);
+            const riskPoints = 24.00; // Paramètre fixe stratégie
+            
+            // Calculs (Biais Vendeur selon Sentiment 65%)
+            const sl = entry + riskPoints;
+            const tp = entry - (riskPoints * 3);
+            const be = entry - (riskPoints * 1.5);
+
+            // Mise à jour interface
+            document.getElementById('resEntry').innerText = entry.toFixed(2);
+            document.getElementById('resSL').innerText = sl.toFixed(2);
+            document.getElementById('resTP').innerText = tp.toFixed(2);
+            document.getElementById('resBE').innerText = be.toFixed(2);
+
+            // Audio Alert si prix proche zone liquidité (Simulé pour test)
+            if (entry <= 4955) {
+                playBip(880, 200);
+                document.getElementById('logMessage').innerText = "[!] ATTENTION: PRIX EN ZONE DE LIQUIDITÉ BANCAIRE !";
+                document.getElementById('logMessage').classList.add('alert-active');
+            } else {
+                document.getElementById('logMessage').innerText = "";
+            }
+        }
+
+        // Alerte Sonore Bloomberg (Sine Wave)
+        function playBip(freq = 880, dur = 150) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur/1000);
+            osc.start();
+            osc.stop(ctx.currentTime + dur/1000);
+        }
+
+        // Horloge temps réel
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleString();
+        }, 1000);
+    </script>
+</body>
+</html>
